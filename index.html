@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#050505" />
+  <title>CNN Brasil | Painel 9:16</title>
+
+  <style>
+    :root {
+      --cnn-red: #cc0000;
+      --bg: #050505;
+      --surface: #0b0b0b;
+      --text: #ffffff;
+      --muted: #bdbdbd;
+      --safe-x: clamp(24px, 5vw, 72px);
+      --header-h: clamp(74px, 8.2vh, 132px);
+    }
+
+    * { box-sizing: border-box; }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      font-family: Arial, Helvetica, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+    }
+
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      min-height: 100vh;
+      background: var(--bg);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .header {
+      position: absolute;
+      inset: 0 0 auto 0;
+      z-index: 20;
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 0 var(--safe-x);
+      background: linear-gradient(180deg, rgba(0,0,0,.92), rgba(0,0,0,.68) 72%, transparent);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      height: clamp(48px, 5.6vh, 84px);
+    }
+
+    .brand-logo {
+      display: block;
+      width: clamp(118px, 18vw, 220px);
+      height: 100%;
+      object-fit: contain;
+      object-position: left center;
+      filter: drop-shadow(0 2px 10px rgba(0,0,0,.18));
+    }
+
+    .live-label {
+      color: rgba(255,255,255,.72);
+      font-size: clamp(13px, 1.8vw, 23px);
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .story {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-rows: minmax(0, 59%) minmax(0, 41%);
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity .45s ease, transform .65s ease;
+    }
+
+    .story.is-changing {
+      opacity: 0;
+      transform: scale(1.008);
+    }
+
+    .media {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 30% 25%, #252525 0, #111 34%, #050505 76%);
+    }
+
+    .media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,.06) 44%, rgba(0,0,0,.36) 82%, var(--bg) 100%);
+    }
+
+    .hero-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+      opacity: 0;
+      transform: scale(1.01);
+      transition: opacity .35s ease;
+      image-rendering: auto;
+      backface-visibility: hidden;
+    }
+
+    .hero-image.is-ready { opacity: 1; }
+
+    .image-fallback {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 12vw;
+      text-align: center;
+      color: rgba(255,255,255,.18);
+      font-size: clamp(38px, 8vw, 94px);
+      font-weight: 900;
+      letter-spacing: -.06em;
+      user-select: none;
+    }
+
+    .content {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+      padding: clamp(28px, 3.5vh, 56px) var(--safe-x) clamp(44px, 5.5vh, 88px);
+      background: var(--bg);
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 1.5em;
+      margin-bottom: clamp(18px, 2.1vh, 34px);
+      color: #efefef;
+      font-size: clamp(14px, 1.9vw, 25px);
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: clamp(30px, 5vw, 62px);
+      height: clamp(4px, .45vh, 7px);
+      flex: 0 0 auto;
+      border-radius: 99px;
+      background: var(--cnn-red);
+    }
+
+    .headline {
+      margin: 0;
+      max-width: 100%;
+      color: #fff;
+      font-size: clamp(38px, 6.1vw, 82px);
+      line-height: 1.03;
+      font-weight: 800;
+      letter-spacing: -.035em;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 5;
+      line-clamp: 5;
+      text-wrap: balance;
+    }
+
+    .meta {
+      margin-top: clamp(20px, 2.4vh, 38px);
+      color: var(--muted);
+      font-size: clamp(14px, 1.85vw, 24px);
+      line-height: 1.35;
+      font-weight: 500;
+    }
+
+    .progress {
+      position: absolute;
+      z-index: 30;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: clamp(4px, .45vh, 8px);
+      background: rgba(255,255,255,.08);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      background: var(--cnn-red);
+      transform-origin: left center;
+    }
+
+    .progress-bar.run {
+      animation: storyProgress var(--story-duration, 14s) linear forwards;
+    }
+
+    @keyframes storyProgress {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+
+    .status {
+      position: absolute;
+      z-index: 40;
+      right: var(--safe-x);
+      bottom: clamp(16px, 2vh, 30px);
+      max-width: 72vw;
+      padding: 8px 12px;
+      border-radius: 4px;
+      background: rgba(0,0,0,.52);
+      color: rgba(255,255,255,.58);
+      font-size: clamp(10px, 1.2vw, 15px);
+      line-height: 1.3;
+      opacity: 0;
+      transition: opacity .25s ease;
+      pointer-events: none;
+    }
+
+    .status.show { opacity: 1; }
+
+    @media (orientation: landscape) {
+      .story { grid-template-rows: 62% 38%; }
+      .headline { font-size: clamp(34px, 4.2vw, 70px); -webkit-line-clamp: 4; line-clamp: 4; }
+    }
+
+    @media (max-height: 700px) {
+      .story { grid-template-rows: 55% 45%; }
+      .content { padding-top: 20px; padding-bottom: 28px; }
+      .headline { -webkit-line-clamp: 4; line-clamp: 4; }
+      .meta { margin-top: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="app" aria-live="polite">
+    <header class="header">
+      <div class="brand" aria-label="CNN Brasil">
+        <img class="brand-logo" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4NCjwhLS0gR2VuZXJhdG9yOiBBZG9iZSBJbGx1c3RyYXRvciAxNy4xLjAsIFNWRyBFeHBvcnQgUGx1Zy1JbiAuIFNWRyBWZXJzaW9uOiA2LjAwIEJ1aWxkIDApICAtLT4NCjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIgImh0dHA6Ly93d3cudzMub3JnL0dyYXBoaWNzL1NWRy8xLjEvRFREL3N2ZzExLmR0ZCI+DQo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9IkNhbWFkYV8xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB4PSIwcHgiIHk9IjBweCINCgkgdmlld0JveD0iMCAwIDEzNjguNyA5MTQuMyIgZW5hYmxlLWJhY2tncm91bmQ9Im5ldyAwIDAgMTM2OC43IDkxNC4zIiB4bWw6c3BhY2U9InByZXNlcnZlIj4NCjxnPg0KCTxnPg0KCQk8Zz4NCgkJCTxwYXRoIGZpbGw9IiNDQzAwMDEiIGQ9Ik00MTYuNy0xLjFjMCwyOCwwLDUxLjgsMCw3Ny41Yy0xNi43LDAtMzIuNy0wLjctNDguNiwwLjFjLTM2LjksMi03NC43LDAuMi0xMTAuNCw3LjkNCgkJCQlDMTU0LjIsMTA3LDcyLjIsMjA2LjUsNzYuMiwzMjUuNmMzLjUsMTA1LDgyLjQsMjAxLjQsMTg3LjgsMjIzLjRjMTcuNSwzLjYsMzUuNiw1LjUsNTMuNSw1LjdjNjMsMC43LDEyNS45LDAuMywxODguOSwwLjMNCgkJCQljMzUuMSwwLDU2LjEtMjEsNTYuMS01Ni41YzAuMS0xMjIuNSwwLjEtMjQ1LDAuMS0zNjcuNmMwLTMuOS0xLjItOC4zLDAuMy0xMS42YzIuNy02LjIsNS42LTE0LjQsMTAuNy0xNi43DQoJCQkJYzQuMy0xLjksMTMuOCwxLjgsMTcuNSw2YzcuNSw4LjcsMTMsMTkuMywxOC44LDI5LjRjNzUuMiwxMjkuNywxNTAuNCwyNTkuNCwyMjUuNiwzODkuMWMxMy41LDIzLjMsMzMuOSwzNiw1Mi41LDMyLjkNCgkJCQljMjUuNi00LjMsNDAtMjIuNCw0MC4yLTUxLjFjMC4yLTQ2LjQsMC4xLTkyLjcsMC4xLTEzOS4xYzAtODAuNSwwLTE2MS4xLDAtMjQxLjZjMC00LjktMC4zLTkuOSwwLjYtMTQuNg0KCQkJCWMyLjEtMTEuMywxMi44LTE2LjIsMjItOS40YzUuNiw0LjIsMTAuNCwxMC4zLDEzLjksMTYuNWM3OC4xLDEzNC4yLDE1NiwyNjguNiwyMzMuOSw0MDIuOWM5LjIsMTUuOSwxOS4yLDMwLjMsMzguOCwzNC45DQoJCQkJYzI2LjksNi4zLDUzLjEtMTIuMiw1NC45LTM5LjZjMC4zLTQuOSwwLjItOS44LDAuMi0xNC42YzAtMTYyLjEsMC0zMjQuMSwwLTQ4Ni4yYzAtNC44LDAtOS43LDAtMTUuOWMyNS4zLDAsNDkuOCwwLDc2LjEsMA0KCQkJCWMwLDUuOCwwLDExLjUsMCwxNy4yYzAsMTY1LjUsMC4xLDMzMS0wLjEsNDk2LjRjMCw0OC43LTIwLjksODUuOC02NS4yLDEwN2MtNDQuNywyMS40LTg3LjMsMTIuNi0xMjMuOC0xOC41DQoJCQkJYy0xOC4xLTE1LjUtMzMuNy0zNS40LTQ2LjEtNTUuOWMtNDIuOC03MC44LTgzLjctMTQyLjgtMTI1LjMtMjE0LjNjLTAuOC0xLjQtMS44LTIuOC00LjQtNi44YzAsNjQuNSwwLjEsMTI1LjgsMCwxODcuMQ0KCQkJCWMtMC4xLDQ1LjktMTguMyw4Mi40LTU4LjksMTA1LjRjLTQzLjIsMjQuNC05Ny4xLDE3LjItMTM1LjEtMTguOGMtMTUtMTQuMi0yOC42LTMwLjktMzkuMi00OC42DQoJCQkJYy00MS42LTY5LjMtODEuNy0xMzkuNC0xMjIuNC0yMDkuMmMtMi4xLTMuNi00LjQtNy4xLTguOS0xNC40YzAsMjcuOCwwLjMsNTEuNS0wLjEsNzUuMWMtMC42LDQxLjQsMSw4My4xLTIuOSwxMjQuMg0KCQkJCWMtNi4xLDYzLjgtNDguNiwxMDIuMS0xMTMuMSwxMDMuM2MtNzQuMiwxLjMtMTQ4LjUsMi4zLTIyMi42LTAuMkMxNDkuMyw2MjUuOSwyMi4zLDUwNywyLjcsMzU2LjhDLTE5LDE5MC41LDkyLjEsMzQuNiwyNTkuNiw1LjkNCgkJCQlDMzEwLjQtMi44LDM2My40LDAuOSw0MTYuNy0xLjF6Ii8+DQoJCQk8cGF0aCBmaWxsPSIjQ0MwMDAxIiBkPSJNNDE2LjUsMTA5LjNjMCwyMy4zLDAsNDcuNSwwLDczLjRjLTMyLjQsMC02NCwwLjUtOTUuNi0wLjFjLTM0LjEtMC43LTY1LDguNy05MC40LDMxLjINCgkJCQljLTQwLjYsMzUuOS01Ni45LDgxLjItNDMuMSwxMzQuM2MxNC4xLDU0LjUsNDkuOSw5MC44LDEwNS45LDk3LjdjNDcuMiw1LjgsOTUuNCwzLDE0My4yLDMuM2MxMS45LDAuMSwxOC40LTguMSwxOS45LTE5LjYNCgkJCQljMC42LTQuOCwwLjMtOS43LDAuMy0xNC42YzAtOTkuNi0wLjItMTk5LjIsMC4xLTI5OC44QzQ1Ny4xLDU2LDQ5MS41LDExLjEsNTQ4LjEsMC4xYzQ5LjktOS43LDkwLjcsMTAuNiwxMjAuNiw0OS4zDQoJCQkJYzIwLjcsMjYuOCwzNy4xLDU3LjEsNTQuNCw4Ni40YzMxLjcsNTMuNiw2Mi44LDEwNy43LDk0LjEsMTYxLjVjMC40LDAuOCwxLjIsMS4zLDMuOSw0LjJjMC03LjIsMC0xMi4yLDAtMTcuMg0KCQkJCWMwLTU1LjctMC40LTExMS4zLDAuMS0xNjdjMC41LTYwLjUsMzUuNC0xMDUuOSw5Mi0xMTcuM2M0NS41LTkuMSw4NC4zLDcuNywxMTMuOCw0MS43YzE4LjMsMjEuMSwzMi44LDQ1LjgsNDcuMiw3MA0KCQkJCWMzNyw2Mi4zLDczLjEsMTI1LjMsMTExLjgsMTkyYzAtMTAzLjEsMC0yMDIsMC0zMDJjMjYuMywwLDUwLjksMCw3Ni4zLDBjMC4zLDQuMywwLjgsOC4xLDAuOCwxMS44YzAsMTY1LDAsMzMwLDAuMSw0OTUuMQ0KCQkJCWMwLDEwLjUtMS40LDIxLjktMTQuNSwyMC4xYy03LjYtMS4xLTE2LjMtOC4zLTIwLjgtMTUuMmMtMTMuNi0yMC43LTI1LjMtNDIuNy0zNy44LTY0LjFjLTY3LjItMTE1LjgtMTM0LjQtMjMxLjUtMjAxLjUtMzQ3LjQNCgkJCQljLTkuMy0xNi0yMS40LTI4LjEtNDAuNS0zMGMtMjktMi45LTQ5LjQsMTYuNy01MC4yLDQ3LjZjLTAuNSwxOC4xLTAuMSwzNi4xLTAuMSw1NC4yYzAsMTA5LjgsMCwyMTkuNy0wLjEsMzI5LjUNCgkJCQljMCw5LjksMi44LDIyLjEtMTAuOCwyNS41Yy0xMy44LDMuNC0xOS45LTcuMS0yNS43LTE3Qzc4Mi40LDM3Ni4zLDcwMy43LDI0MC43LDYyNSwxMDUuMWMtMTEuNC0xOS43LTI1LjYtMzQuNC01MC42LTMzLjINCgkJCQljLTIwLjYsMS0zOC4zLDE2LjYtNDAuNywzN2MtMC45LDcuMi0wLjgsMTQuNi0wLjgsMjEuOWMtMC4xLDEyMC4xLTAuMSwyNDAuMi0wLjEsMzYwLjNjMCwyOS01LjksMzQuNy0zNS4zLDM0LjcNCgkJCQljLTU5LjYsMC0xMTkuMSwwLjEtMTc4LjcsMGMtMTAyLjEtMC4zLTE4Ni4xLTY3LjctMjA4LjQtMTY3LjFjLTI1LjctMTE0LjMsNTQtMjMzLjMsMTcwLjMtMjQ4LjQNCgkJCQlDMzI0LjcsMTA0LjUsMzcwLjEsMTA5LjMsNDE2LjUsMTA5LjN6Ii8+DQoJCTwvZz4NCgkJPGc+DQoJCQk8cGF0aCBmaWxsPSIjQ0MwMDAxIiBkPSJNMzUyLjcsODA4LjhjMTguNCw4LjYsMzEuMiwyMS4yLDMxLjcsNDIuOGMwLjcsMzAuOC0xNS43LDU0LjctNDYuNCw1Ny4zYy0zNi42LDMuMS03My43LDAuNy0xMTEuNSwwLjcNCgkJCQljMC02Mi4xLDAtMTI1LjIsMC0xOTAuNmMxNi45LDAsMzMuOCwwLDUwLjYsMGMxNS4xLDAsMzAuMi0wLjIsNDUuNCwwLjFjMjUuOSwwLjUsNDQuNCwxMi4yLDUwLjksMzEuNw0KCQkJCUMzODAuOSw3NzIuNywzNzQuNSw3OTAuOSwzNTIuNyw4MDguOHogTTI2Ny42LDg3Ny42YzE4LjQsMCwzNS40LDAuNSw1Mi4zLTAuMmMxMy45LTAuNSwyMi4xLTguNiwyMi43LTIxLjgNCgkJCQljMC42LTEzLjEtNC41LTI0LjItMTguNi0yNS4zYy0xOC42LTEuNS0zNy4zLTAuNC01Ni40LTAuNEMyNjcuNiw4NDUuNSwyNjcuNiw4NjAuNSwyNjcuNiw4NzcuNnogTTI2Ny42LDc5NQ0KCQkJCWMxNi43LDAsMzIuMiwwLjgsNDcuNi0wLjNjMTAuNS0wLjgsMTguMS03LjIsMTguOS0xOC43YzAuOC0xMS42LTQuNC0yMi4zLTE5LjgtMjMuOGMtMTYuNi0xLjYtMjguNi0xLjEtNDYuNy0xLjENCgkJCQlDMjY3LjYsNzY2LjksMjY3LjYsNzc5LjksMjY3LjYsNzk1eiIvPg0KCQkJPHBhdGggZmlsbD0iI0NDMDAwMSIgZD0iTTU4My43LDkxMS44Yy0xNS44LDAtMjguOCwwLTQzLjgsMGMtMi4yLTE0LjEtNS0yNy44LTYuNC00MS42Yy0yLjQtMjQuNy04LjMtMzAuOS0zMi41LTMxDQoJCQkJYy0xMi4xLTAuMS0yNC4yLDAtMzcuNywwYzAsMjQuNSwwLDQ3LjcsMCw3MmMtMTQuOCwwLTI4LjIsMC00Mi45LDBjMC02My4zLDAtMTI2LjksMC0xOTAuNWMzNywwLDc0LTEuNSwxMTAuNywwLjUNCgkJCQljMjIsMS4yLDM4LjksMTQuMyw0My4yLDM3LjNjNC43LDI1LDAuOCw0Ny45LTI1LjIsNjEuNkM1ODUuNyw4NDEuMyw1NzAuOSw4ODAuNiw1ODMuNyw5MTEuOHogTTQ2My44LDgwNC4yDQoJCQkJYzE2LjYsMCwzMi4xLDAuNiw0Ny41LTAuMmMxMy42LTAuNywyMC44LTkuNCwyMi0yMi43YzEuMy0xNC4xLTkuOC0yOC45LTIzLjUtMjkuNWMtMTYtMC43LTI4LjgtMC43LTQ2LTAuNw0KCQkJCUM0NjMuOCw3NjkuOSw0NjMuOCw3ODUuOSw0NjMuOCw4MDQuMnoiLz4NCgkJCTxwYXRoIGZpbGw9IiNDQzAwMDEiIGQ9Ik05NjkuMyw3NzAuNmwtNDIuNiwwLjFjMCwwLTAuNi00LjUtMS41LTcuNGMtNi41LTE5LjQtNDcuNC0xOC41LTU3LjktNmMtMTAsMTEuOS01LjQsMjcuNywxMC41LDMxLjcNCgkJCQljMTcuOSw0LjYsMzYuMSw3LjYsNTQuMSwxMi4xYzI3LjIsNi43LDQyLjUsMjMsNDQuMiw0NS44YzIuMSwyOS4xLTkuMyw1MC4zLTM1LjQsNjFjLTMwLjgsMTIuNy02MS45LDExLjQtOTEuOC0zLjMNCgkJCQljLTIwLjItOS45LTMwLjEtMjYuOC0zMC42LTUwLjdjMTMuNywwLDI3LjEsMCw0MC44LDBjMTEuMSwyNC45LDI3LjYsMzIuOCw1NS43LDI1LjhjMTAuOS0yLjcsMTguNi05LjQsMTkuMi0yMS4xDQoJCQkJYzAuNi0xMS4zLTYuNS0xOC40LTE2LjgtMjEuMWMtMTcuOC00LjctMzYtOC4yLTUzLjktMTIuNWMtMjYuMi02LjMtNDAuOC0yMS4yLTQyLjgtNDMuNGMtMi43LTI5LDguMy00OS4yLDMzLjctNjANCgkJCQljMjguMy0xMi4xLDU3LTEyLjMsODQuOCwxLjJDOTU3LjcsNzMxLjksOTY5LDc0Ni45LDk2OS4zLDc3MC42eiIvPg0KCQkJPHBhdGggZmlsbD0iI0NDMDAwMSIgZD0iTTc1NS4xLDkxMS44bC0xMy43LTQyLjloLTczLjNsLTEzLjEsNDIuOUg2MDljMTAuOS0zMy4zLDIyLjQtNjcuMywzMy4zLTEwMC4zDQoJCQkJYzguOC0yNi43LDIxLjMtNjQuMywyOS45LTkxLjFINzM1YzE1LjEsNDQuMSw1MC40LDE0Ny4zLDY1LjQsMTkxLjVINzU1LjF6IE03MzEuMSw4MzUuM2MtOC44LTI4LjUtMTcuMy01NS44LTI1LjctODMuMQ0KCQkJCWMtMSwwLTEuOSwwLTIuOSwwYy04LDI3LjMtMTUuOSw1NC43LTI0LjIsODMuMUM2OTYuNSw4MzUuMyw3MTIsODM1LjMsNzMxLjEsODM1LjN6Ii8+DQoJCQk8cGF0aCBmaWxsPSIjQ0MwMDAxIiBkPSJNMTEwOC4xLDkxMS4xYzAtNjQsMC0xMjYuOCwwLTE5MC44YzEzLjksMCwyNy43LDAsNDMuMSwwYzAsNTEuNCwwLDEwMi44LDAsMTU2LjFjMzAuOSwwLDYwLjQsMCw5MC42LDANCgkJCQljMCwxMi40LDAsMjIuOSwwLDM0LjdDMTE5Ny43LDkxMS4xLDExNTMuNyw5MTEuMSwxMTA4LjEsOTExLjF6Ii8+DQoJCQk8cGF0aCBmaWxsPSIjQ0MwMDAxIiBkPSJNMTA1Ny41LDcyMC4xYzAsNjQsMCwxMjcuMSwwLDE5MS4yYy0xMy4zLDAtMjYuMiwwLTQwLjQsMGMwLTYzLjQsMC0xMjYuOCwwLTE5MS4yDQoJCQkJQzEwMzAsNzIwLjEsMTA0Mi45LDcyMC4xLDEwNTcuNSw3MjAuMXoiLz4NCgkJPC9nPg0KCTwvZz4NCjwvZz4NCjwvc3ZnPg0K" alt="CNN Brasil" />
+      </div>
+      <div class="live-label">Últimas notícias</div>
+    </header>
+
+    <article id="story" class="story">
+      <section class="media" id="media">
+        <div class="image-fallback" id="imageFallback">CNN BRASIL</div>
+        <img id="heroImage" class="hero-image" alt="" referrerpolicy="no-referrer" />
+      </section>
+
+      <section class="content">
+        <div id="eyebrow" class="eyebrow">Atualizando</div>
+        <h1 id="headline" class="headline">Carregando as últimas notícias...</h1>
+        <div id="meta" class="meta">CNN Brasil</div>
+      </section>
+    </article>
+
+    <div class="progress" aria-hidden="true">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+
+    <div id="status" class="status"></div>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const CONFIG = Object.freeze({
+        rssUrl: 'https://www.cnnbrasil.com.br/feed/',
+        apiBase: 'https://api.rss2json.com/v1/api.json',
+        storyDurationMs: 14000,
+        feedRefreshMs: 5 * 60 * 1000,
+        requestTimeoutMs: 12000,
+        maxStories: 10,
+        cacheKey: 'cnnBrasilSignageCacheV5',
+        cacheMaxAgeMs: 12 * 60 * 60 * 1000
+      });
+
+      const els = {
+        story: document.getElementById('story'),
+        image: document.getElementById('heroImage'),
+        fallback: document.getElementById('imageFallback'),
+        eyebrow: document.getElementById('eyebrow'),
+        headline: document.getElementById('headline'),
+        meta: document.getElementById('meta'),
+        progress: document.getElementById('progressBar'),
+        status: document.getElementById('status')
+      };
+
+      const state = {
+        stories: [],
+        index: 0,
+        rotationTimer: null,
+        refreshTimer: null,
+        statusTimer: null,
+        rendering: false
+      };
+
+      function apiUrl() {
+        const url = new URL(CONFIG.apiBase);
+        url.searchParams.set('rss_url', CONFIG.rssUrl);
+        return url.toString();
+      }
+
+      function text(value) {
+        const div = document.createElement('div');
+        div.innerHTML = String(value || '');
+        return (div.textContent || div.innerText || '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      // Normaliza URLs recebidas pelo RSS antes de usá-las em links e imagens.
+      // Esta função é usada por todo o pipeline de notícias e precisa existir
+      // antes da leitura de media:content, enclosure, srcset e link.
+      function normalizeUrl(value) {
+        if (!value) return '';
+        const raw = String(value).trim();
+        if (!raw) return '';
+
+        try {
+          if (raw.startsWith('//')) return `https:${raw}`;
+          return new URL(raw, CONFIG.rssUrl).href;
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function srcsetCandidates(value) {
+        if (!value) return [];
+        return String(value)
+          .split(',')
+          .map(part => {
+            const pieces = part.trim().split(/\s+/);
+            const url = normalizeUrl(pieces[0]);
+            const descriptor = pieces[1] || '';
+            const width = /^(\d+)w$/.test(descriptor) ? Number(descriptor.slice(0, -1)) : 0;
+            return url ? { url, width } : null;
+          })
+          .filter(Boolean);
+      }
+
+      function imageCandidatesFromHtml(html) {
+        if (!html) return [];
+        const template = document.createElement('template');
+        template.innerHTML = String(html);
+        const found = [];
+
+        template.content.querySelectorAll('img, source').forEach(node => {
+          for (const attr of ['srcset', 'data-srcset']) {
+            found.push(...srcsetCandidates(node.getAttribute(attr)));
+          }
+          for (const attr of ['src', 'data-src', 'data-lazy-src', 'data-original']) {
+            const url = normalizeUrl(node.getAttribute(attr));
+            if (url) found.push({ url, width: 0 });
+          }
+        });
+
+        return found;
+      }
+
+      function upgradeImageUrl(value) {
+        const normalized = normalizeUrl(value);
+        if (!normalized) return '';
+        try {
+          const url = new URL(normalized);
+          url.pathname = url.pathname.replace(/-\d{2,4}x\d{2,4}(?=\.(?:jpe?g|png|webp|avif)$)/i, '');
+          ['w','width','h','height','resize','fit','crop','q','quality'].forEach(key => url.searchParams.delete(key));
+          return url.href;
+        } catch {
+          return normalized;
+        }
+      }
+
+      function mediaContentCandidates(media) {
+        const out = [];
+        const content = media?.content;
+        const entries = Array.isArray(content) ? content : (content ? [content] : []);
+        for (const entry of entries) {
+          const url = normalizeUrl(entry?.url || entry?.link || entry);
+          const width = Number(entry?.width || 0);
+          if (url) out.push({ url, width });
+        }
+        return out;
+      }
+
+      function imageCandidatesFrom(item) {
+        const candidates = [];
+        const add = (value, width = 0) => {
+          const url = normalizeUrl(value);
+          if (url) candidates.push({ url, width: Number(width || 0) });
+        };
+
+        candidates.push(...mediaContentCandidates(item?.media));
+        add(item?.enclosure?.link, item?.enclosure?.width);
+        add(item?.enclosure?.url, item?.enclosure?.width);
+        candidates.push(...imageCandidatesFromHtml(item?.content));
+        candidates.push(...imageCandidatesFromHtml(item?.description));
+        add(item?.media?.thumbnail?.url, item?.media?.thumbnail?.width);
+        add(item?.thumbnail);
+
+        const expanded = [];
+        for (const candidate of candidates) {
+          const upgraded = upgradeImageUrl(candidate.url);
+          if (upgraded && upgraded !== candidate.url) {
+            expanded.push({ url: upgraded, width: Math.max(candidate.width, 1600) });
+          }
+          expanded.push(candidate);
+        }
+
+        const seen = new Set();
+        return expanded
+          .filter(c => {
+            if (!c.url || seen.has(c.url)) return false;
+            seen.add(c.url);
+            return true;
+          })
+          .sort((a, b) => {
+            const penalty = c => /(?:thumbnail|thumb|small|\b300x|\b150x)/i.test(c.url) ? 1200 : 0;
+            return (b.width - penalty(b)) - (a.width - penalty(a));
+          })
+          .map(c => c.url);
+      }
+
+      function categoryFrom(item) {
+        if (Array.isArray(item?.categories) && item.categories.length) {
+          return text(item.categories[0]) || 'Últimas notícias';
+        }
+        return 'Últimas notícias';
+      }
+
+      function formatDate(value) {
+        if (!value) return '';
+        const normalized = String(value).replace(' ', 'T');
+        const date = new Date(normalized);
+        if (Number.isNaN(date.getTime())) return '';
+
+        return new Intl.DateTimeFormat('pt-BR', {
+          day: '2-digit',
+          month: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        }).format(date);
+      }
+
+      function normalizeStory(item) {
+        const title = text(item?.title);
+        if (!title) return null;
+
+        return {
+          title,
+          category: categoryFrom(item),
+          images: imageCandidatesFrom(item),
+          date: formatDate(item?.pubDate),
+          link: normalizeUrl(item?.link)
+        };
+      }
+
+      function uniqueStories(items) {
+        const seen = new Set();
+        const result = [];
+
+        for (const item of items || []) {
+          const story = normalizeStory(item);
+          if (!story) continue;
+          const key = story.link || story.title.toLowerCase();
+          if (seen.has(key)) continue;
+          seen.add(key);
+          result.push(story);
+          if (result.length >= CONFIG.maxStories) break;
+        }
+
+        return result;
+      }
+
+      function saveCache(stories) {
+        try {
+          localStorage.setItem(CONFIG.cacheKey, JSON.stringify({
+            savedAt: Date.now(),
+            stories
+          }));
+        } catch (_) {}
+      }
+
+      function loadCache() {
+        try {
+          const raw = localStorage.getItem(CONFIG.cacheKey);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed?.stories)) return [];
+          if ((Date.now() - Number(parsed.savedAt || 0)) > CONFIG.cacheMaxAgeMs) return [];
+          return parsed.stories;
+        } catch {
+          return [];
+        }
+      }
+
+      async function fetchJsonWithTimeout(url) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), CONFIG.requestTimeoutMs);
+
+        try {
+          const response = await fetch(url, {
+            method: 'GET',
+            cache: 'no-store',
+            signal: controller.signal,
+            headers: { 'Accept': 'application/json' }
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          return await response.json();
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function loadFeed({ silent = false } = {}) {
+        try {
+          const data = await fetchJsonWithTimeout(apiUrl());
+          if (data?.status !== 'ok' || !Array.isArray(data?.items)) {
+            throw new Error(data?.message || 'Resposta inválida do serviço RSS');
+          }
+
+          const stories = uniqueStories(data.items);
+          if (!stories.length) throw new Error('Nenhuma notícia válida no feed');
+
+          const currentKey = state.stories[state.index]?.link || state.stories[state.index]?.title;
+          state.stories = stories;
+
+          const sameIndex = currentKey
+            ? stories.findIndex(s => (s.link || s.title) === currentKey)
+            : -1;
+          state.index = sameIndex >= 0 ? sameIndex : 0;
+
+          saveCache(stories);
+          if (!silent || !els.headline.dataset.ready) await renderCurrent();
+          return true;
+        } catch (error) {
+          console.warn('[CNN Signage] Falha ao atualizar feed:', error);
+
+          if (!state.stories.length) {
+            const cached = loadCache();
+            if (cached.length) {
+              state.stories = cached;
+              state.index = 0;
+              await renderCurrent();
+              showStatus('Exibindo conteúdo salvo. Nova tentativa automática em breve.');
+              return false;
+            }
+
+            renderOfflineState();
+          } else {
+            showStatus('Atualização temporariamente indisponível. Mantendo as notícias já carregadas.');
+          }
+          return false;
+        }
+      }
+
+      function probeImage(src) {
+        return new Promise(resolve => {
+          if (!src) return resolve(null);
+          const img = new Image();
+          img.decoding = 'async';
+          img.referrerPolicy = 'no-referrer';
+          img.onload = () => resolve({ src, width: img.naturalWidth || 0, height: img.naturalHeight || 0 });
+          img.onerror = () => resolve(null);
+          img.src = src;
+        });
+      }
+
+      async function bestImage(candidates) {
+        const list = Array.isArray(candidates) ? candidates.slice(0, 7) : [];
+        if (!list.length) return null;
+
+        let best = null;
+        for (const src of list) {
+          const loaded = await probeImage(src);
+          if (!loaded) continue;
+          if (!best || loaded.width > best.width) best = loaded;
+          if (loaded.width >= 1200) return loaded;
+        }
+        return best;
+      }
+
+      function setProgress() {
+        els.progress.classList.remove('run');
+        els.progress.style.setProperty('--story-duration', `${CONFIG.storyDurationMs}ms`);
+        void els.progress.offsetWidth;
+        els.progress.classList.add('run');
+      }
+
+      async function renderCurrent() {
+        if (state.rendering || !state.stories.length) return;
+        state.rendering = true;
+
+        const story = state.stories[state.index];
+        const imageReady = await bestImage(story.images);
+
+        els.story.classList.add('is-changing');
+        await delay(180);
+
+        els.eyebrow.textContent = story.category || 'Últimas notícias';
+        els.headline.textContent = story.title;
+        els.headline.dataset.ready = '1';
+        els.meta.textContent = story.date ? `CNN Brasil • ${story.date}` : 'CNN Brasil';
+
+        if (imageReady) {
+          els.image.classList.remove('is-ready');
+          els.image.alt = story.title;
+          els.image.src = imageReady.src;
+          els.fallback.hidden = true;
+          requestAnimationFrame(() => els.image.classList.add('is-ready'));
+        } else {
+          els.image.removeAttribute('src');
+          els.image.alt = '';
+          els.image.classList.remove('is-ready');
+          els.fallback.hidden = false;
+        }
+
+        setProgress();
+        els.story.classList.remove('is-changing');
+        state.rendering = false;
+      }
+
+      function renderOfflineState() {
+        els.eyebrow.textContent = 'CNN Brasil';
+        els.headline.textContent = 'Aguardando atualização das notícias';
+        els.meta.textContent = 'A conexão será restabelecida automaticamente.';
+        els.image.removeAttribute('src');
+        els.image.classList.remove('is-ready');
+        els.fallback.hidden = false;
+        setProgress();
+      }
+
+      function nextStory() {
+        if (state.stories.length < 2) {
+          setProgress();
+          return;
+        }
+        state.index = (state.index + 1) % state.stories.length;
+        renderCurrent();
+      }
+
+      function startTimers() {
+        clearInterval(state.rotationTimer);
+        clearInterval(state.refreshTimer);
+
+        state.rotationTimer = setInterval(nextStory, CONFIG.storyDurationMs);
+        state.refreshTimer = setInterval(() => loadFeed({ silent: true }), CONFIG.feedRefreshMs);
+      }
+
+      function showStatus(message) {
+        clearTimeout(state.statusTimer);
+        els.status.textContent = message;
+        els.status.classList.add('show');
+        state.statusTimer = setTimeout(() => els.status.classList.remove('show'), 6500);
+      }
+
+      function delay(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+      }
+
+      async function init() {
+        const cached = loadCache();
+        if (cached.length) {
+          state.stories = cached;
+          await renderCurrent();
+        }
+
+        await loadFeed({ silent: cached.length > 0 });
+        startTimers();
+
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) loadFeed({ silent: true });
+        });
+
+        window.addEventListener('online', () => loadFeed({ silent: true }));
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
